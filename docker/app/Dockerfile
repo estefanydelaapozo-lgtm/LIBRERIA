@@ -7,7 +7,9 @@ RUN apk add --no-cache \
         icu-dev \
         libzip-dev \
         oniguruma-dev \
-    && docker-php-ext-install pdo pdo_pgsql intl zip opcache
+    && docker-php-ext-install pdo pdo_pgsql intl zip opcache \
+    && apk add --no-cache --virtual .build $PHPIZE_DEPS \
+    && pecl install redis && docker-php-ext-enable redis && apk del .build
 
 RUN { \
         echo 'opcache.enable=1'; \

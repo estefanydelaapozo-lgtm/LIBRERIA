@@ -1,10 +1,9 @@
-# Requerimientos: Librería Marcapáginas
-
-- [x] Middleware: autenticación por token y control por rol
-- [x] MVC: modelos, controladores y vista
-- [x] ORM Eloquent: relaciones entre pedidos, detalles, libros y usuarios
-- [x] API conectada con las pantallas
-- [x] Flujo de estados: pendiente, pagado, preparando, enviado, entregado, cancelado
-- [x] Transacciones y concurrencia: bloqueo de filas al descontar stock
-- [x] Auditoría de pedidos e inventario
-- [x] Procesos en segundo plano: cola y servicio worker
+# Requerimientos
+- [x] Multi-tenant con aislamiento (scope de Eloquent y RLS)
+- [x] Autenticación Sanctum, roles, FormRequests y Policies
+- [x] MVC, Eloquent y API conectada con las pantallas
+- [x] Flujo de estados, pago simulado y comprobante PDF
+- [x] Inventario: movimientos y alertas de stock bajo
+- [x] Transacciones, bloqueo de filas e idempotencia
+- [x] Caché y cola en Redis, medición de tiempos
+- [x] Auditoría, pruebas e informe técnico

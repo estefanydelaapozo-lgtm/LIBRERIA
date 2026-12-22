@@ -1,26 +1,27 @@
 <?php
 namespace App\Http\Controllers;
-use App\Models\User;
+use App\Http\Requests\{LoginRequest, RegistroRequest};
+use App\Models\{Tenant, User};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class AuthController extends Controller {
-    public function login(Request $r) {
-        $d = $r->validate(['email' => 'required|email', 'password' => 'required|string']);
-        $u = User::where('email', $d['email'])->first();
-        abort_unless($u && Hash::check($d['password'], $u->password), 401, 'Credenciales incorrectas');
-        $token = Str::random(60);
-        $u->update(['api_token' => hash('sha256', $token)]);
-        return ['token' => $token, 'user' => $u];
+    public function librerias() { return Tenant::orderBy('id')->get(['slug', 'nombre']); }
+    public function login(LoginRequest $r) {
+        $u = User::where('email', $r->validated('email'))->first();
+        abort_unless($u && Hash::check($r->validated('password'), $u->password), 401, 'Credenciales incorrectas');
+        return ['token' => $u->createToken('web', ['*'], now()->addHours(8))->plainTextToken, 'user' => $u,
+            'libreria' => Tenant::find($u->tenant_id)->nombre];
     }
-    public function registro(Request $r) {
-        $d = $r->validate(['name' => 'required|string|max:80', 'email' => 'required|email|unique:users', 'password' => 'required|string|min:8']);
-        User::create($d + ['role' => 'cliente']); // el registro público solo crea clientes
+    public function registro(RegistroRequest $r) {
+        $d = $r->validated();
+        // el registro público solo crea clientes
+        User::create(['name' => $d['name'], 'email' => $d['email'], 'password' => $d['password'], 'role' => 'cliente',
+            'tenant_id' => Tenant::where('slug', $d['libreria'])->value('id')]);
         return response()->noContent(201);
     }
     public function logout(Request $r) {
-        $r->user()->update(['api_token' => null]);
+        $r->user()->currentAccessToken()->delete();
         return response()->noContent();
     }
 }

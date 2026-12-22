@@ -1,0 +1,13 @@
+
+   PASS  Tests\Feature\PedidoTest
+  ✓ exige autenticacion                                                  0.27s  
+  ✓ stock insuficiente revierte todo                                     0.04s  
+  ✓ idempotencia                                                         0.05s  
+  ✓ pago factura cancelacion y roles                                     0.08s  
+  ✓ aislamiento entre librerias                                          0.06s  
+  ✓ tiempo de respuesta y metricas                                       0.02s  
+  ✓ rls de postgresql bloquea sql directo                                0.01s  
+
+  Tests:    7 passed (46 assertions)
+  Duration: 0.60s
+

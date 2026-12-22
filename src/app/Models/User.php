@@ -1,8 +1,11 @@
 <?php
 namespace App\Models;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends \Illuminate\Foundation\Auth\User {
-    protected $fillable = ['name', 'email', 'password', 'role', 'api_token'];
-    protected $hidden = ['password', 'api_token', 'remember_token'];
+    use HasApiTokens;
+    protected $fillable = ['name', 'email', 'password', 'role', 'tenant_id'];
+    protected $hidden = ['password', 'remember_token'];
     protected $casts = ['password' => 'hashed'];
+    public function esPersonal(): bool { return in_array($this->role, ['bodega', 'admin']); }
 }

@@ -20,45 +20,48 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px}td,t
 #msg{position:fixed;bottom:18px;right:18px;background:#1f2937;color:#fff;padding:12px 18px;border-radius:8px}#msg:empty{display:none}
 </style></head><body><div id="root"></div><div id="msg" role="status"></div>
 <script>
-let token, user, carrito = {}, libros = [], pedidos = [];
+let token, user, tienda = '', carrito = {}, libros = [], pedidos = [], claveCompra = null;
+const uuid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const plata = n => '$' + Number(n).toFixed(2);
 const flujo = {pendiente:['pagado','cancelado'],pagado:['preparando','cancelado'],preparando:['enviado'],enviado:['entregado']};
 const verbo = {pagado:'Registrar pago',preparando:'Empezar a preparar',enviado:'Marcar enviado',entregado:'Marcar entregado',cancelado:'Cancelar'};
 const columnas = {pendiente:'Por pagar',pagado:'Pagados',preparando:'Empacando',enviado:'En camino',entregado:'Entregados'};
-const menus = {cliente:['inicio','catalogo','carrito','tablero','pedidos'],bodega:['inicio','tablero','pedidos','inventario'],admin:['inicio','tablero','pedidos','inventario','ventas','auditoria']};
-const nombres = {inicio:'Dashboard',catalogo:'Catálogo',carrito:'Carrito',tablero:'Tablero',pedidos:'Pedidos',inventario:'Inventario',ventas:'Ventas',auditoria:'Auditoría'};
+const menus = {cliente:['inicio','catalogo','carrito','tablero','pedidos'],bodega:['inicio','tablero','pedidos','inventario'],admin:['inicio','tablero','pedidos','inventario','ventas','auditoria','metricas']};
+const nombres = {inicio:'Dashboard',catalogo:'Catálogo',carrito:'Carrito',tablero:'Tablero',pedidos:'Pedidos',inventario:'Inventario',ventas:'Ventas',auditoria:'Auditoría',metricas:'Latencia'};
 const avisar = t => { $('msg').textContent = t; clearTimeout(window.t); window.t = setTimeout(()=>$('msg').textContent='', 3500); };
 
-async function api(url, method='GET', body) {
-  const r = await fetch('/api/'+url, {method, headers:{'Content-Type':'application/json',Accept:'application/json',...(token&&{Authorization:'Bearer '+token})}, body:body&&JSON.stringify(body)});
+async function api(url, method='GET', body, clave) {
+  const r = await fetch('/api/'+url, {method, headers:{'Content-Type':'application/json',Accept:'application/json',...(token&&{Authorization:'Bearer '+token}), ...(clave&&{'Idempotency-Key':clave})}, body:body&&JSON.stringify(body)});
   const d = await r.json().catch(()=>({}));
   if (!r.ok) { avisar(d.message || 'No se pudo completar'); throw d; }
   return d;
 }
 const centro = h => $('root').innerHTML = `<div class="centro"><div class="card">${h}</div></div>`;
 function bienvenida() {
-  centro(`<h1>Librería Marcapáginas</h1><p>Pide tus libros y sigue tu envío.</p><button onclick="pantallaLogin()">Iniciar sesión</button><button class="sec" onclick="pantallaRegistro()">Crear cuenta</button>`);
+  centro(`<h1>Librerías en línea</h1><p>Pide tus libros y sigue tu envío.</p><button onclick="pantallaLogin()">Iniciar sesión</button><button class="sec" onclick="pantallaRegistro()">Crear cuenta</button>`);
 }
 function pantallaLogin() {
   centro(`<h1>Iniciar sesión</h1><input id="email" type="email" value="cliente@demo.com" aria-label="Correo"><input id="pass" type="password" value="password" aria-label="Contraseña"><button onclick="entrar()">Entrar</button><button class="sec" onclick="bienvenida()">Volver</button>`);
 }
-function pantallaRegistro() {
-  centro(`<h1>Crear cuenta</h1><input id="nom" placeholder="Nombre"><input id="email" type="email" placeholder="Correo"><input id="pass" type="password" placeholder="Contraseña (mínimo 8)"><button onclick="registrar()">Registrarme</button><button class="sec" onclick="bienvenida()">Volver</button>`);
+async function pantallaRegistro() {
+  const l = await api('librerias');
+  centro(`<h1>Crear cuenta</h1><select id="lib" aria-label="Librería">${l.map(t=>`<option value="${t.slug}">${esc(t.nombre)}</option>`).join('')}</select><input id="nom" placeholder="Nombre"><input id="email" type="email" placeholder="Correo"><input id="pass" type="password" placeholder="Contraseña (mínimo 8)"><button onclick="registrar()">Registrarme</button><button class="sec" onclick="bienvenida()">Volver</button>`);
 }
 async function registrar() {
-  await api('registro','POST',{name:$('nom').value,email:$('email').value,password:$('pass').value});
+  await api('registro','POST',{libreria:$('lib').value,name:$('nom').value,email:$('email').value,password:$('pass').value});
   entrar();
 }
 async function entrar() {
-  ({token, user} = await api('login','POST',{email:$('email').value,password:$('pass').value}));
-  carrito = {}; location.hash = menus[user.role][0]; pintar();
+  ({token, user, libreria: tienda} = await api('login','POST',{email:$('email').value,password:$('pass').value}));
+  carrito = {}; claveCompra = null; location.hash = menus[user.role][0]; pintar();
 }
 async function salir() { await api('logout','POST').catch(()=>{}); token = user = null; location.hash=''; bienvenida(); }
 
 const boton = o => (flujo[o.status]||[]).filter(e=>user.role!=='cliente'||['pagado','cancelado'].includes(e))
-  .map(e=>`<button class="${e==='cancelado'?'sec':''}" onclick="mover(${o.id},'${e}')">${verbo[e]}</button>`).join('');
+  .map(e=>e==='pagado' ? `<select id="m${o.id}" aria-label="Método de pago"><option>tarjeta</option><option>transferencia</option><option>efectivo</option></select> <button onclick="pagar(${o.id})">${verbo[e]}</button>` : `<button class="${e==='cancelado'?'sec':''}" onclick="mover(${o.id},'${e}')">${verbo[e]}</button>`).join('')
+  + (o.payment ? `<button class="sec" onclick="factura(${o.id})">Factura PDF</button>` : '');
 const detalle = o => o.items.map(i=>`${i.cantidad} × ${esc(i.product.nombre)}`).join('<br>');
 const tabla = (cab, filas) => `<div class="scroll"><table><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr>${filas.join('')}</table></div>`;
 const tapa = p => `<div class="tapa"><span>${esc(p.nombre)}</span><small>${esc(p.autor)}</small></div>`;
@@ -72,8 +75,10 @@ const vistas = {
   tablero: () => `<div class="tablero">${Object.entries(columnas).map(([e,t])=>{const l=pedidos.filter(o=>o.status===e);
     return `<section class="col"><h3>${t} (${l.length})</h3>${l.map(o=>`<div class="card"><b>Pedido #${o.id}</b><br><small>${esc(o.user.name)}, ${new Date(o.created_at).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}</small><p>${detalle(o)}</p><b>${plata(o.total)}</b><br>${boton(o)}</div>`).join('')}</section>`}).join('')}</div>`,
   pedidos: () => pedidos.length ? tabla(['N.º','Cliente','Libros','Total','Estado','Acciones'], pedidos.map(o=>`<tr><td>${o.id}</td><td>${esc(o.user.name)}</td><td>${detalle(o)}</td><td>${plata(o.total)}</td><td><span class="estado">${o.status}</span></td><td>${boton(o)}</td></tr>`)) : '<p>Aún no hay pedidos.</p>',
-  inventario: () => (user.role==='admin' ? `<div class="card"><h3>Nuevo libro</h3><input id="n" placeholder="Título"> <input id="a" placeholder="Autor"> <input id="p" type="number" step="0.01" placeholder="Precio"> <input id="s" type="number" placeholder="Stock"> <button onclick="nuevoLibro()">Guardar libro</button></div>` : '')
-    + tabla(['Título','Autor','Precio','Stock',''], libros.map(p=>`<tr><td>${esc(p.nombre)}</td><td>${esc(p.autor)}</td><td>${plata(p.precio)}</td><td class="${p.stock<5?'poco':''}">${p.stock}</td><td><button onclick="reponer(${p.id})">Reponer 5</button></td></tr>`)),
+  inventario: async () => (user.role==='admin' ? `<div class="card"><h3>Nuevo libro</h3><input id="n" placeholder="Título"> <input id="a" placeholder="Autor"> <input id="p" type="number" step="0.01" placeholder="Precio"> <input id="s" type="number" placeholder="Stock"> <button onclick="nuevoLibro()">Guardar libro</button></div>` : '')
+    + tabla(['Título','Autor','Precio','Stock',''], libros.map(p=>`<tr><td>${esc(p.nombre)}</td><td>${esc(p.autor)}</td><td>${plata(p.precio)}</td><td class="${p.stock<5?'poco':''}">${p.stock}</td><td><button onclick="reponer(${p.id})">Reponer 5</button></td></tr>`))
+    + '<h3>Movimientos recientes</h3>' + tabla(['Fecha','Libro','Tipo','Cantidad','Stock'], (await api('inventario/movimientos')).map(m=>`<tr><td>${new Date(m.created_at).toLocaleString('es')}</td><td>${esc(m.product.nombre)}</td><td>${m.tipo}</td><td>${m.cantidad}</td><td>${m.stock_resultante}</td></tr>`)),
+  metricas: async () => tabla(['Ruta','Peticiones','Promedio ms','Máximo ms'], (await api('metricas')).map(m=>`<tr><td>${esc(m.ruta)}</td><td>${m.peticiones}</td><td>${m.promedio_ms}</td><td>${m.max_ms}</td></tr>`)),
   ventas: () => { const v = pedidos.filter(o=>!['pendiente','cancelado'].includes(o.status)), u = {};
     v.forEach(o=>o.items.forEach(i=>u[i.product.nombre]=(u[i.product.nombre]||0)+i.cantidad));
     return `<div class="grid"><div class="card">Ingresos<h2>${plata(v.reduce((s,o)=>s+Number(o.total),0))}</h2></div><div class="card">Pedidos pagados<h2>${v.length}</h2></div></div><h3>Libros vendidos</h3>` + tabla(['Libro','Unidades'], Object.entries(u).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<tr><td>${esc(n)}</td><td>${c}</td></tr>`)); },
@@ -85,17 +90,26 @@ async function pintar() {
   [libros, pedidos] = await Promise.all([api('productos'), api('pedidos')]);
   const html = await vistas[v]();
   const n = Object.values(carrito).reduce((a,b)=>a+b,0);
-  $('root').innerHTML = `<nav><div class="w"><span class="marca">Marcapáginas</span>
+  $('root').innerHTML = `<nav><div class="w"><span class="marca">${esc(tienda)}</span>
     ${menus[user.role].map(m=>`<a href="#${m}" class="${m===v?'on':''}">${nombres[m]}${m==='carrito'&&n?` (${n})`:''}</a>`).join('')}
     <span class="quien">${esc(user.name)} <button class="sec" onclick="salir()">Salir</button></span></div></nav>
     <header><div class="w"><h1>${nombres[v]}</h1></div></header><main class="w">${html}</main>`;
 }
 const agregar = id => { carrito[id]=(carrito[id]||0)+1; avisar('Agregado al carrito'); pintar(); };
 async function comprar() {
-  await api('pedidos','POST',{items:Object.entries(carrito).map(([id,c])=>({product_id:+id,cantidad:c}))});
-  carrito = {}; avisar('Pedido creado'); location.hash = 'tablero';
+  const items = Object.entries(carrito).map(([id,c])=>({product_id:+id,cantidad:c}));
+  const firma = JSON.stringify(items);
+  if (claveCompra?.firma !== firma) claveCompra = {firma, k: uuid()}; // un reintento reutiliza la clave
+  await api('pedidos','POST',{items}, claveCompra.k);
+  carrito = {}; claveCompra = null; avisar('Pedido creado'); location.hash = 'tablero';
 }
 async function mover(id,estado) { await api(`pedidos/${id}/estado`,'PATCH',{estado}).finally(pintar); avisar('Pedido actualizado'); }
+async function pagar(id) { await api(`pedidos/${id}/pago`,'POST',{metodo:$('m'+id).value}, `pago-${id}-${$('m'+id).value}`).finally(pintar); avisar('Pago registrado'); }
+async function factura(id) {
+  const r = await fetch(`/api/pedidos/${id}/factura`, {headers:{Authorization:'Bearer '+token}});
+  if (!r.ok) return avisar('No se pudo descargar');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = `comprobante-${id}.pdf`; a.click(); URL.revokeObjectURL(a.href);
+}
 async function reponer(id) { await api(`productos/${id}/stock`,'PATCH',{cantidad:5}); avisar('Stock repuesto'); pintar(); }
 async function nuevoLibro() { await api('productos','POST',{nombre:$('n').value,autor:$('a').value,precio:$('p').value,stock:$('s').value}); avisar('Libro guardado'); pintar(); }
 onhashchange = () => user && pintar();

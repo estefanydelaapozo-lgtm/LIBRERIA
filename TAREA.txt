@@ -1,0 +1,8 @@
+Repositorio: (PEGAR AQUÍ EL ENLACE DE GITHUB DE ESTE PROYECTO)
+
+Ejecutar: docker compose up --build  ->  http://localhost:8000
+Credenciales (clave: password)
+  Librería Marcapáginas: cliente@demo.com, bodega@demo.com, admin@demo.com
+  Librería del Puerto:   cliente@puerto.com, bodega@puerto.com, admin@puerto.com
+
+Informe técnico: docs/informe-tecnico.pdf
