@@ -14,7 +14,7 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function () {
     Route::get('pedidos', [OrderController::class, 'index']);
     Route::post('pedidos', [OrderController::class, 'store'])->middleware(['rol:cliente', 'idempotente']);
     Route::post('pedidos/{id}/pago', [OrderController::class, 'pagar'])->middleware('idempotente')->whereNumber('id');
-    Route::patch('pedidos/{id}/estado', [OrderController::class, 'estado'])->whereNumber('id');
+    Route::match(['put', 'patch'], 'pedidos/{id}/estado', [OrderController::class, 'estado'])->whereNumber('id');
     Route::get('pedidos/{id}/factura', [OrderController::class, 'factura'])->whereNumber('id');
     Route::get('inventario/movimientos', [InventarioController::class, 'movimientos'])->middleware('rol:admin,bodega');
     Route::get('inventario/alertas', [InventarioController::class, 'alertas'])->middleware('rol:admin,bodega');

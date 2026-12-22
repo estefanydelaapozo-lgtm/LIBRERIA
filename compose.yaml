@@ -1,0 +1,72 @@
+name: pedidos
+
+x-app: &app
+  image: pedidos-app:hardened
+  env_file: .env
+  restart: unless-stopped
+  networks: [backend]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+
+services:
+  app:
+    <<: *app
+    build: { context: ., target: runtime }
+    environment: { RUN_MIGRATIONS: "true" }
+    ports: ["${APP_PORT:-8000}:8000"]   # único puerto publicado al host
+    volumes: ["appkey:/var/appkey"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  worker:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "redis", "--tries=3", "--max-time=3600"]
+    volumes: ["appkey:/var/appkey"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      app: { condition: service_healthy }   # espera las migraciones
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q 'queue:work' /proc/1/cmdline"]
+      interval: 10s
+      retries: 5
+
+  db:
+    image: postgres:16-alpine
+    env_file: .env
+    restart: unless-stopped
+    networks: [backend]
+    expose: ["5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    env_file: .env
+    restart: unless-stopped
+    networks: [backend]
+    expose: ["6379"]
+    command: ["sh", "-c", "exec docker-entrypoint.sh redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    volumes: ["redisdata:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      retries: 20
+
+networks:
+  backend: { driver: bridge }
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  appkey: {}

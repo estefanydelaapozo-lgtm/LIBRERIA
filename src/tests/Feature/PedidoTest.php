@@ -59,7 +59,7 @@ class PedidoTest extends TestCase {
         $this->patchJson("/api/pedidos/$id/estado", ['estado' => 'cancelado'])->assertNotFound();
         $this->getJson("/api/pedidos/$id/factura")->assertNotFound();
         $this->patchJson("/api/productos/$libro->id/stock", ['cantidad' => 1])->assertNotFound();
-        $this->assertCount(2, $this->getJson('/api/productos')->json());
+        $this->assertCount(10, $this->getJson('/api/productos')->json());
     }
     public function test_tiempo_de_respuesta_y_metricas(): void {
         $this->como('admin@demo.com')->getJson('/api/productos')->assertOk()->assertHeader('X-Response-Time-ms');

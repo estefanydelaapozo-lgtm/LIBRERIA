@@ -1,0 +1,7 @@
+# Solo desarrollo (recarga en caliente):  docker compose -f compose.yaml -f compose.dev.yaml up -d --build
+services:
+  app:
+    volumes:
+      - ./src/app:/app/app:ro
+      - ./src/routes:/app/routes:ro
+      - ./src/resources:/app/resources:ro

@@ -6,3 +6,6 @@ src/storage/framework/sessions/*
 src/storage/framework/views/*.php
 src/bootstrap/cache/*.php
 .playwright-mcp/
+.env
+**/.env
+evidencias/
