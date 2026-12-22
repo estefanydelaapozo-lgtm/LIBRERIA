@@ -1,4 +1,4 @@
-Repositorio: (PEGAR AQUÍ EL ENLACE DE GITHUB DE ESTE PROYECTO)
+﻿Repositorio: https://github.com/estefanydelaapozo-lgtm/LIBRERIA
 
 Ejecutar: docker compose up --build  ->  http://localhost:8000
 Credenciales (clave: password)
