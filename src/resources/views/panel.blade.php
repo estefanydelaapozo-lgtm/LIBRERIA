@@ -18,6 +18,30 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px}td,t
 .estado{background:#eef2ff;color:#4338ca;border-radius:20px;padding:3px 10px}.poco{color:#dc2626;font-weight:600}
 .centro{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.centro .card{width:100%;max-width:420px;text-align:center}.centro input,.centro select,.centro button{width:100%}
 #msg{position:fixed;bottom:18px;right:18px;background:#1f2937;color:#fff;padding:12px 18px;border-radius:8px}#msg:empty{display:none}
+</style><link href="https://fonts.bunny.net/css?family=fraunces:600,700" rel="stylesheet">
+<style>
+body{background:#FBF6EC url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2790%27%20height%3D%2790%27%3E%3Cg%20fill%3D%27%23D9A441%27%20opacity%3D%27.18%27%3E%3Cpath%20d%3D%27M14%2010h10v22l-5-5-5%205z%27/%3E%3Ccircle%20cx%3D%2766%27%20cy%3D%2730%27%20r%3D%273%27/%3E%3Cpath%20d%3D%27M50%2062q9-6%2018%200%209-6%2018%200v14q-9-6-18%200-9-6-18%200z%27/%3E%3C/g%3E%3C/svg%3E");color:#2b2b2b}
+h1,h2,h3,.marca,.tapa{font-family:Fraunces,Georgia,serif}
+nav{background:#1F2A44;border-bottom:4px solid #D9A441}nav a{color:#d9d6e0}nav a.on{color:#D9A441;border-color:#D9A441}
+.marca{color:#fff;display:flex;gap:10px;align-items:center}.marca:before,.hero:after,.centro .card:before{content:"";background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20120%2090%27%3E%3Cpath%20d%3D%27M60%2020C45%208%2025%208%208%2014v62c17-6%2037-6%2052%206%2015-12%2035-12%2052-6V14C95%208%2075%208%2060%2020z%27%20fill%3D%27%23FBF6EC%27%20stroke%3D%27%23D9A441%27%20stroke-width%3D%274%27/%3E%3Cpath%20d%3D%27M18%2028q17-4%2032%203M18%2042q17-4%2032%203M18%2056q17-4%2032%203M102%2028q-17-4-32%203M102%2042q-17-4-32%203M102%2056q-17-4-32%203%27%20stroke%3D%27%231F2A44%27%20stroke-width%3D%272%27%20fill%3D%27none%27/%3E%3Cpath%20d%3D%27M55%2018h10v70l-5-8-5%208z%27%20fill%3D%27%238C2F39%27/%3E%3C/svg%3E") center/contain no-repeat}
+.marca:before{width:34px;height:28px}.quien{color:#fff}
+header{background:#8C2F39;box-shadow:none;position:relative}header h1{color:#fff;font-size:34px}header p{color:#f6dfb0;margin:4px 0 0}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:16px}.hero:after{width:150px;height:110px;flex:none}
+header:after,footer:before{content:"";display:block;height:66px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27125%27%20height%3D%2766%27%3E%3Crect%20x%3D%274%27%20y%3D%2710%27%20width%3D%2714%27%20height%3D%2750%27%20rx%3D%272%27%20fill%3D%27%238C2F39%27/%3E%3Cpath%20d%3D%27M4%2018h14M4%2052h14%27%20stroke%3D%27%23FBF6EC%27/%3E%3Crect%20x%3D%2722%27%20y%3D%2720%27%20width%3D%2710%27%20height%3D%2740%27%20rx%3D%272%27%20fill%3D%27%23D9A441%27/%3E%3Cpath%20d%3D%27M22%2028h10M22%2052h10%27%20stroke%3D%27%23FBF6EC%27/%3E%3Crect%20x%3D%2736%27%20y%3D%274%27%20width%3D%2718%27%20height%3D%2756%27%20rx%3D%272%27%20fill%3D%27%232F6F6A%27/%3E%3Cpath%20d%3D%27M36%2012h18M36%2052h18%27%20stroke%3D%27%23FBF6EC%27/%3E%3Crect%20x%3D%2758%27%20y%3D%2724%27%20width%3D%2711%27%20height%3D%2736%27%20rx%3D%272%27%20fill%3D%27%23C8643C%27/%3E%3Cpath%20d%3D%27M58%2032h11M58%2052h11%27%20stroke%3D%27%23FBF6EC%27/%3E%3Crect%20x%3D%2773%27%20y%3D%2714%27%20width%3D%2715%27%20height%3D%2746%27%20rx%3D%272%27%20fill%3D%27%231F2A44%27/%3E%3Cpath%20d%3D%27M73%2022h15M73%2052h15%27%20stroke%3D%27%23FBF6EC%27/%3E%3Crect%20x%3D%2792%27%20y%3D%278%27%20width%3D%279%27%20height%3D%2752%27%20rx%3D%272%27%20fill%3D%27%238C2F39%27/%3E%3Cpath%20d%3D%27M92%2016h9M92%2052h9%27%20stroke%3D%27%23FBF6EC%27/%3E%3Crect%20x%3D%27105%27%20y%3D%2718%27%20width%3D%2716%27%20height%3D%2742%27%20rx%3D%272%27%20fill%3D%27%23D9A441%27/%3E%3Cpath%20d%3D%27M105%2026h16M105%2052h16%27%20stroke%3D%27%23FBF6EC%27/%3E%3Crect%20y%3D%2760%27%20width%3D%27125%27%20height%3D%276%27%20fill%3D%27%23D9A441%27/%3E%3C/svg%3E") repeat-x}
+header:after{margin-bottom:-6px}
+.card{border:1px solid #ecd9ae;border-top:5px solid #2F6F6A;border-radius:14px;box-shadow:0 8px 20px #1f2a4418}
+.grid .card:nth-child(3n+2){border-top-color:#8C2F39}.grid .card:nth-child(3n){border-top-color:#D9A441}
+.stat h2{font-size:48px;color:#8C2F39}
+.tapa{height:220px;position:relative;border-radius:4px 12px 12px 4px;border-left:10px solid #0004;text-align:center;align-items:center;padding:26px 18px;box-shadow:5px 6px 0 #e8dcc0}
+.tapa:before{content:"";position:absolute;inset:10px;border:2px double #f6dfb0}.tapa:after{content:"";width:60px;height:44px;order:1;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20120%2090%27%3E%3Cpath%20d%3D%27M60%2020C45%208%2025%208%208%2014v62c17-6%2037-6%2052%206%2015-12%2035-12%2052-6V14C95%208%2075%208%2060%2020z%27%20fill%3D%27%23FBF6EC%27%20stroke%3D%27%23D9A441%27%20stroke-width%3D%274%27/%3E%3Cpath%20d%3D%27M18%2028q17-4%2032%203M18%2042q17-4%2032%203M18%2056q17-4%2032%203M102%2028q-17-4-32%203M102%2042q-17-4-32%203M102%2056q-17-4-32%203%27%20stroke%3D%27%231F2A44%27%20stroke-width%3D%272%27%20fill%3D%27none%27/%3E%3Cpath%20d%3D%27M55%2018h10v70l-5-8-5%208z%27%20fill%3D%27%238C2F39%27/%3E%3C/svg%3E") center/contain no-repeat}.tapa small{order:2}
+.c0{background:#1F2A44}.c1{background:#8C2F39}.c2{background:#2F6F6A}.c3{background:#A64F2D}
+button,.btn{background:#8C2F39;border-color:#8C2F39;border-radius:30px}button:hover{background:#6f222c}button.sec:hover{background:#f6ecd5}
+button.sec{border-color:#D9A441;color:#1F2A44}
+th{background:#1F2A44;color:#f6dfb0}table{overflow:hidden;box-shadow:0 8px 20px #1f2a4418}tr:nth-child(even) td{background:#fdf9f0}
+.col{background:#ffffffaa;border-radius:14px;padding:10px;border-top:6px solid #D9A441}.estado{background:#f6ecd5;color:#8C2F39}
+.centro{background:#1F2A44 url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2790%27%20height%3D%2790%27%3E%3Cg%20fill%3D%27%23D9A441%27%20opacity%3D%27.18%27%3E%3Cpath%20d%3D%27M14%2010h10v22l-5-5-5%205z%27/%3E%3Ccircle%20cx%3D%2766%27%20cy%3D%2730%27%20r%3D%273%27/%3E%3Cpath%20d%3D%27M50%2062q9-6%2018%200%209-6%2018%200v14q-9-6-18%200-9-6-18%200z%27/%3E%3C/g%3E%3C/svg%3E");flex-direction:column}.centro .card{border:3px solid #D9A441;padding:32px}.centro .card:before{display:block;height:110px}.centro h1{font-size:30px}
+footer{text-align:center;margin-top:30px}footer p{background:#1F2A44;color:#f6dfb0;margin:0;padding:20px}
+@media(max-width:600px){.hero:after{display:none}}
 </style></head><body><div id="root"></div><div id="msg" role="status"></div>
 <script>
 let token, user, tienda = '', carrito = {}, libros = [], pedidos = [], claveCompra = null;
@@ -30,6 +54,7 @@ const verbo = {pagado:'Registrar pago',preparando:'Empezar a preparar',enviado:'
 const columnas = {pendiente:'Por pagar',pagado:'Pagados',preparando:'Empacando',enviado:'En camino',entregado:'Entregados'};
 const menus = {cliente:['inicio','catalogo','carrito','tablero','pedidos'],bodega:['inicio','tablero','pedidos','inventario'],admin:['inicio','tablero','pedidos','inventario','ventas','auditoria','metricas']};
 const nombres = {inicio:'Dashboard',catalogo:'Catálogo',carrito:'Carrito',tablero:'Tablero',pedidos:'Pedidos',inventario:'Inventario',ventas:'Ventas',auditoria:'Auditoría',metricas:'Latencia'};
+const frases = {inicio:'Tu librería de un vistazo.',catalogo:'Elige tu próxima historia.',carrito:'Los libros que te llevas.',tablero:'Sigue cada pedido hasta la puerta.',pedidos:'El historial de compras.',inventario:'Lo que hay en los estantes.',ventas:'Los libros que más salen.',auditoria:'Quién hizo qué y cuándo.',metricas:'Qué tan rápido responde la tienda.'};
 const avisar = t => { $('msg').textContent = t; clearTimeout(window.t); window.t = setTimeout(()=>$('msg').textContent='', 3500); };
 
 async function api(url, method='GET', body, clave) {
@@ -64,7 +89,7 @@ const boton = o => (flujo[o.status]||[]).filter(e=>user.role!=='cliente'||['paga
   + (o.payment ? `<button class="sec" onclick="factura(${o.id})">Factura PDF</button>` : '');
 const detalle = o => o.items.map(i=>`${i.cantidad} × ${esc(i.product.nombre)}`).join('<br>');
 const tabla = (cab, filas) => `<div class="scroll"><table><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr>${filas.join('')}</table></div>`;
-const tapa = p => `<div class="tapa"><span>${esc(p.nombre)}</span><small>${esc(p.autor)}</small></div>`;
+const tapa = (p, i) => `<div class="tapa c${i%4}"><span>${esc(p.nombre)}</span><small>${esc(p.autor)}</small></div>`;
 
 const vistas = {
   inicio: () => `<div class="card">Has iniciado sesión como ${esc(user.role)}.</div><div class="grid">${[[libros.length,'Libros'],[pedidos.length,'Pedidos'],[pedidos.filter(o=>o.status==='entregado').length,'Entregados']].map(([n,t])=>`<div class="card stat"><h2>${n}</h2>${t}</div>`).join('')}</div><div class="card"><button onclick="location.hash='${user.role==='cliente'?'catalogo':'tablero'}'">${user.role==='cliente'?'Ir al catálogo':'Ir al tablero'}</button></div>`,
@@ -93,7 +118,7 @@ async function pintar() {
   $('root').innerHTML = `<nav><div class="w"><span class="marca">${esc(tienda)}</span>
     ${menus[user.role].map(m=>`<a href="#${m}" class="${m===v?'on':''}">${nombres[m]}${m==='carrito'&&n?` (${n})`:''}</a>`).join('')}
     <span class="quien">${esc(user.name)} <button class="sec" onclick="salir()">Salir</button></span></div></nav>
-    <header><div class="w"><h1>${nombres[v]}</h1></div></header><main class="w">${html}</main>`;
+    <header><div class="w hero"><div><h1>${nombres[v]}</h1><p>${frases[v]}</p></div></div></header><main class="w">${html}</main><footer><p>${esc(tienda)}. Historias que se quedan contigo.</p></footer>`;
 }
 const agregar = id => { carrito[id]=(carrito[id]||0)+1; avisar('Agregado al carrito'); pintar(); };
 async function comprar() {
