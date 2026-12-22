@@ -18,14 +18,11 @@ RUN composer install --prefer-dist --no-interaction
 
 # --- runtime: imagen final, sin Composer, sin pruebas y sin root ---
 FROM base AS runtime
-RUN apk add --no-cache libcap \
- && setcap -r /usr/local/bin/frankenphp \
- && apk del libcap \
- && addgroup -S -g 10001 appuser && adduser -S -u 10001 -G appuser appuser
+RUN addgroup -S -g 10001 appuser && adduser -S -u 10001 -G appuser appuser
 COPY --from=builder /app /app
 RUN rm -rf /app/tests /app/phpunit*.xml \
  && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache /var/appkey /data/caddy /config/caddy \
- && chown -R appuser:appuser storage bootstrap/cache /var/appkey /data/caddy /config/caddy
+ && chmod -R u+rwX storage bootstrap/cache && chown -R appuser:appuser storage bootstrap/cache /var/appkey /data/caddy /config/caddy
 COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint
 USER appuser
 EXPOSE 8000

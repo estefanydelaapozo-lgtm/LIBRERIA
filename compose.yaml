@@ -12,6 +12,7 @@ services:
   app:
     <<: *app
     build: { context: ., target: runtime }
+    cap_add: [NET_BIND_SERVICE]
     environment: { RUN_MIGRATIONS: "true" }
     ports: ["${APP_PORT:-8000}:8000"]   # único puerto publicado al host
     volumes: ["appkey:/var/appkey"]
