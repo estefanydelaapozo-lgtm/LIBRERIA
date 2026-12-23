@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # --- base: servidor y extensiones (install-php-extensions borra los compiladores al terminar) ---
 FROM dunglas/frankenphp:1-php8.4-alpine AS base
-RUN install-php-extensions pdo_pgsql intl zip opcache pcntl redis
+RUN install-php-extensions pdo_pgsql intl zip opcache pcntl redis-6.3.0
 WORKDIR /app
 
 # --- builder: dependencias de producción ---
